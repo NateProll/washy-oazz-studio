@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090b10">
+  <meta name="description" content="Washy Oazz – mobilní studio pro český analog horror.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <title>Washy Oazz Studio</title>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="signal">◉</span><div><b>WASHY OAZZ</b><small>ANALOG HORROR STUDIO</small></div></div>
+    <span class="offline" id="saveState">● Lokální režim</span>
+  </header>
+  <main>
+    <section class="hero">
+      <p class="eyebrow">TRANSMISSION CONTROL // 001</p>
+      <h1>Vysílání<br><em>pokračuje.</em></h1>
+      <p class="muted">Mobilní řídicí panel. Rozpracovaná práce se ukládá do tohoto zařízení.</p>
+      <div class="statusline"><span class="dot"></span><span id="statusText">Projekt připraven</span><span class="push"></span><span id="savedAt">Zatím neuloženo</span></div>
+    </section>
+
+    <section class="panel">
+      <div class="sectionhead"><div><p class="eyebrow">01 / AKTUÁLNÍ EPIZODA</p><h2>Projekt</h2></div><span class="tag">SHORTS + LONG</span></div>
+      <label for="episodeTitle">Název epizody</label>
+      <input id="episodeTitle" value="THE LAST BROADCAST – Transmission 001: Adresa" maxlength="120">
+      <label for="story">Český scénář / poznámky</label>
+      <textarea id="story" rows="9" placeholder="Vlož český scénář…"></textarea>
+      <div class="actions">
+        <button class="primary" id="saveBtn">Uložit projekt</button>
+        <button class="secondary" id="copyBtn">Kopírovat předání AI</button>
+      </div>
+      <p class="hint">Tip: tlačítko „Kopírovat předání AI“ připraví kontext pro nové okno ChatGPT nebo Claude.</p>
+    </section>
+
+    <section class="panel">
+      <div class="sectionhead"><div><p class="eyebrow">02 / PRODUKČNÍ LINKA</p><h2>Kontrolní seznam</h2></div><span class="tag" id="progress">0 / 6</span></div>
+      <div id="tasks" class="tasks"></div>
+    </section>
+
+    <section class="panel">
+      <div class="sectionhead"><div><p class="eyebrow">03 / NÁSTROJE</p><h2>Studio</h2></div></div>
+      <a class="tool" href="https://reframe-os.netlify.app/" target="_blank" rel="noopener"><span><b>Reframe</b><small>Ořez, formát 9:16 a export videa v prohlížeči</small></span><strong>↗</strong></a>
+      <a class="tool" href="https://studio.youtube.com/" target="_blank" rel="noopener"><span><b>YouTube Studio</b><small>Ruční kontrola a nahrání hotového videa</small></span><strong>↗</strong></a>
+      <a class="tool" href="https://github.com/" target="_blank" rel="noopener"><span><b>GitHub</b><small>Záloha zdrojových souborů a historie projektu</small></span><strong>↗</strong></a>
+    </section>
+
+    <section class="panel">
+      <div class="sectionhead"><div><p class="eyebrow">04 / PAMĚŤ PROJEKTU</p><h2>Záloha a obnova</h2></div></div>
+      <p class="muted">Paměť je zatím uložená v úložišti tohoto prohlížeče. Exportuj ji pravidelně, aby se neztratila při smazání dat aplikace.</p>
+      <div class="actions">
+        <button class="secondary" id="exportBtn">Stáhnout zálohu JSON</button>
+        <label class="filebtn">Obnovit zálohu<input id="importFile" type="file" accept="application/json"></label>
+      </div>
+      <div class="warning">Tato první verze negeneruje AI video ani sama nepublikuje. Je to funkční mobilní základ pro organizaci práce; automatické AI služby a YouTube autorizaci doplníme až bezpečně.</div>
+    </section>
+    <footer>WASHY OAZZ // BUILD 0.1.0 // KEEP THE SIGNAL ALIVE</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
