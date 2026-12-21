@@ -1,26 +1,29 @@
-# Washy Oazz Studio – Android build 0.1.0
+# Washy Oazz Studio – build 0.2.0
 
-Mobilní offline-first ovládací panel pro český analog horror kanál.
+Mobilní PWA studio pro český analog horror kanál. Funguje na Androidu i počítači a základní pracovní data ukládá lokálně v prohlížeči.
 
-## Co funguje
-- ukládání názvu epizody a scénáře do localStorage
+## Funkce
+- lokální návrh českého scénáře podle nápadu (bez API a bez kreditů)
+- editace názvu, nápadu, atmosféry a formátu epizody
+- rozdělení scénáře na plán záběrů a vlastní poznámky k obrazu
+- přehrání voiceover textu pomocí hlasu dostupného v zařízení/prohlížeči
 - checklist produkce
-- export a import zálohy JSON
-- kopírování kontextu pro nové okno ChatGPT nebo Claude
-- základní PWA/offline cache
+- export produkčních podkladů do TXT
+- export/import zálohy JSON
+- automatické lokální ukládání a offline PWA cache
 
-## Co zatím nefunguje (záměrně)
-- AI generování videa
-- AI voiceover
-- automatické publikování na YouTube
-- automatické otevírání nových oken nebo nekonečné běžení na pozadí
+## Co tato verze nedělá
+- negeneruje hotové AI video ani obrazové klipy
+- neukládá hlasové čtení jako audio soubor
+- sama nenahrává ani nepublikuje na YouTube
+
+Pro skutečné AI video a cloudový voiceover je potřeba napojit externí službu přes bezpečný backend. API klíče nesmí být vložené do veřejného frontendového repozitáře. Některé služby účtují kredity.
 
 ## Nasazení
-1. Nahraj obsah repozitáře do veřejného GitHub repozitáře.
-2. V Settings → Pages zvol Deploy from a branch, branch `main`, folder `/ (root)`.
-3. Otevři v Android Chrome URL GitHub Pages.
-4. V menu Chrome zvol „Přidat na plochu“ / „Instalovat aplikaci“.
+1. V GitHubu otevři Settings → Pages.
+2. Zvol Deploy from a branch, branch `main`, folder `/(root)`.
+3. Otevři publikovanou adresu na Androidu v Chrome.
+4. V menu Chrome zvol „Přidat na plochu“ nebo „Instalovat aplikaci“.
 
-## Důležité
-GitHub Pages je veřejný hosting. Do repozitáře nikdy nevkládej API klíče, hesla, OAuth tokeny ani soukromé soubory.
-Paměť v této verzi zůstává v úložišti prohlížeče. Pravidelně exportuj JSON zálohu.
+## Data a soukromí
+Scénáře a checklist se ukládají do localStorage daného prohlížeče. Nejsou automaticky synchronizovány mezi zařízeními. Používej export JSON jako zálohu.
