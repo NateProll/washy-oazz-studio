@@ -27,3 +27,6 @@ Pro skutečné AI video a cloudový voiceover je potřeba napojit externí služ
 
 ## Data a soukromí
 Scénáře a checklist se ukládají do localStorage daného prohlížeče. Nejsou automaticky synchronizovány mezi zařízeními. Používej export JSON jako zálohu.
+
+## Android video export (v0.3)
+The studio can render a simple analog-horror video locally in a modern Android browser using Canvas and MediaRecorder. The export is WebM, with generated ambient audio and on-screen scene text. No server, API key, or paid credits are required. The browser must remain open during rendering. Device speech synthesis is preview-only and is not mixed into the exported video.
