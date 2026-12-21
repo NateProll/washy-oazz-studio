@@ -89,54 +89,177 @@ function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight,maxLines=4){
   lines.forEach((v,i)=>ctx.fillText(v,x,y+i*lineHeight));
 }
 function drawHorrorFrame(ctx,w,h,scene,index,total,elapsed,seconds){
-  const sx=w/720,sy=h/1280,t=elapsed/Math.max(.1,seconds),time=index*seconds+elapsed;
-  const shot=index%6, ink="#090d13", warm="#d5a36b";
-  ctx.save();ctx.scale(sx,sy);
-  const g=ctx.createLinearGradient(0,0,0,1280);
-  g.addColorStop(0,shot===2?"#101a29":"#090d16");g.addColorStop(.58,shot===4?"#29323a":"#20252c");g.addColorStop(1,"#080a0e");
-  ctx.fillStyle=g;ctx.fillRect(0,0,720,1280);
-  // distant architecture and atmospheric haze
-  for(let i=0;i<7;i++){const x=i*125-30;ctx.fillStyle="#111923";ctx.fillRect(x,260+(i%3)*45,95,750);ctx.fillStyle="rgba(210,160,100,.10)";ctx.fillRect(x+15,340,5,210)}
-  const haze=ctx.createRadialGradient(360,650,20,360,650,560);haze.addColorStop(0,"rgba(177,111,65,.19)");haze.addColorStop(1,"rgba(5,8,13,0)");ctx.fillStyle=haze;ctx.fillRect(0,0,720,1280);
-  // camera movement
-  const drift=Math.sin(t*Math.PI*1.1)*18, zoom=1.02+.035*Math.sin(t*Math.PI);
-  ctx.save();ctx.translate(360+drift,650);ctx.scale(zoom,zoom);ctx.translate(-360,-650);
-  if(shot===0||shot===1||shot===5){
-    // interior: window, floor, desk and a glowing television
-    ctx.fillStyle="#111820";ctx.fillRect(0,760,720,520);ctx.strokeStyle="rgba(190,150,110,.18)";ctx.lineWidth=3;
-    for(let y=820;y<1280;y+=85){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(720,y);ctx.stroke()}
-    ctx.fillStyle="#080d15";ctx.fillRect(55,235,230,390);ctx.strokeStyle="#68717a";ctx.lineWidth=10;ctx.strokeRect(55,235,230,390);
-    ctx.strokeStyle="#48505b";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(170,240);ctx.lineTo(170,620);ctx.moveTo(60,430);ctx.lineTo(280,430);ctx.stroke();
-    ctx.fillStyle="#171b20";ctx.fillRect(380,780,300,32);ctx.fillRect(405,812,22,280);ctx.fillRect(645,812,22,280);
-    ctx.fillStyle="#05070a";ctx.fillRect(420,535,210,220);ctx.strokeStyle="#424b55";ctx.lineWidth=12;ctx.strokeRect(420,535,210,220);
-    const flick=Math.sin(time*17)>-.15;ctx.fillStyle=flick?"#a8b7b0":"#18252b";ctx.fillRect(435,550,180,190);
-    ctx.fillStyle="rgba(210,230,220,.13)";for(let k=0;k<8;k++)ctx.fillRect(435,558+k*23,180,2);
-    ctx.fillStyle="#d8c49b";ctx.font="bold 17px monospace";ctx.textAlign="center";ctx.fillText(shot===5?"SIGNÁL ŽIJE":"NOUZOVÉ VYSÍLÁNÍ",525,645);
-    // person silhouette, moving subtly rather than a cartoon character
-    const px=shot===1?260+Math.sin(t*Math.PI)*75:shot===5?250:310;
-    const sway=Math.sin(time*1.8)*7;
-    ctx.fillStyle="#050609";ctx.beginPath();ctx.ellipse(px+sway,650,48,68,0,0,Math.PI*2);ctx.fill();
-    ctx.beginPath();ctx.moveTo(px-48,710);ctx.quadraticCurveTo(px-115,770,px-105,1030);ctx.lineTo(px+110,1030);ctx.quadraticCurveTo(px+110,770,px+48,710);ctx.closePath();ctx.fill();
-    if(shot===5){ctx.globalAlpha=Math.min(1,t*1.5);ctx.fillStyle="#020305";ctx.beginPath();ctx.ellipse(520,590,44,65,0,0,Math.PI*2);ctx.fill();ctx.fillRect(480,650,80,330);ctx.globalAlpha=1}
-  }else if(shot===2||shot===3){
-    // corridor / door shot with deep perspective
-    ctx.fillStyle="#111820";ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(720,0);ctx.lineTo(560,1280);ctx.lineTo(160,1280);ctx.closePath();ctx.fill();
-    ctx.strokeStyle="#59616a";ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(160,1280);ctx.moveTo(720,0);ctx.lineTo(560,1280);ctx.stroke();
-    ctx.fillStyle="#281d19";ctx.fillRect(245,310,230,650);ctx.strokeStyle="#9b7758";ctx.lineWidth=9;ctx.strokeRect(245,310,230,650);
-    const opening=Math.max(0,Math.sin(t*Math.PI))*105;ctx.fillStyle="#020407";ctx.beginPath();ctx.moveTo(260,325);ctx.lineTo(455-opening,340);ctx.lineTo(455-opening,945);ctx.lineTo(260,945);ctx.closePath();ctx.fill();
-    ctx.fillStyle="rgba(200,155,100,.16)";ctx.beginPath();ctx.moveTo(455-opening,340);ctx.lineTo(650,1200);ctx.lineTo(455-opening,945);ctx.closePath();ctx.fill();
-    if(shot===3){ctx.fillStyle="#020305";ctx.beginPath();ctx.ellipse(360,650,39,58,0,0,Math.PI*2);ctx.fill();ctx.fillRect(325,705,70,260)}
+  const sx=w/720,sy=h/1280;
+  const duration=Math.max(.1,seconds);
+  const t=Math.max(0,Math.min(1,elapsed/duration));
+  const time=index*duration+elapsed;
+  const shot=index%6;
+  const warm="#d5a36b";
+  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+  ctx.save();
+  ctx.scale(sx,sy);
+
+  // Stable base image: no continuous camera shake or random noise.
+  const bg=ctx.createLinearGradient(0,0,0,1280);
+  bg.addColorStop(0,"#0b111a");
+  bg.addColorStop(.58,"#20252c");
+  bg.addColorStop(1,"#080a0e");
+  ctx.fillStyle=bg;
+  ctx.fillRect(0,0,720,1280);
+
+  for(let i=0;i<7;i++){
+    const x=i*125-30;
+    ctx.fillStyle="#111923";
+    ctx.fillRect(x,260+(i%3)*45,95,750);
+    ctx.fillStyle="rgba(210,160,100,.07)";
+    ctx.fillRect(x+15,340,4,210);
   }
-  ctx.restore();
-  // film grain and restrained VHS interference
-  let seed=Math.floor(time*24)+index*7919;for(let n=0;n<75;n++){seed=(seed*16807)%2147483647;const x=seed%720;seed=(seed*16807)%2147483647;const y=seed%1280;ctx.fillStyle="rgba(235,235,225,.12)";ctx.fillRect(x,y,1,1)}
-  const band=(time*170)%1280;ctx.fillStyle="rgba(210,225,230,.055)";ctx.fillRect(0,band,720,4);
-  const vignette=ctx.createRadialGradient(360,610,250,360,610,760);vignette.addColorStop(0,"rgba(0,0,0,0)");vignette.addColorStop(1,"rgba(0,0,0,.78)");ctx.fillStyle=vignette;ctx.fillRect(0,0,720,1280);
-  // cinematic title card, readable and stable
+
+  const haze=ctx.createRadialGradient(360,650,20,360,650,560);
+  haze.addColorStop(0,"rgba(177,111,65,.13)");
+  haze.addColorStop(1,"rgba(5,8,13,0)");
+  ctx.fillStyle=haze;
+  ctx.fillRect(0,0,720,1280);
+
+  if(shot===0||shot===1||shot===4||shot===5){
+    // Room composition. The person is intentionally still.
+    ctx.fillStyle="#111820";
+    ctx.fillRect(0,760,720,520);
+    ctx.strokeStyle="rgba(190,150,110,.14)";
+    ctx.lineWidth=3;
+    for(let y=820;y<1280;y+=85){
+      ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(720,y);ctx.stroke();
+    }
+    ctx.fillStyle="#080d15";
+    ctx.fillRect(55,235,230,390);
+    ctx.strokeStyle="#68717a";
+    ctx.lineWidth=10;
+    ctx.strokeRect(55,235,230,390);
+    ctx.strokeStyle="#48505b";
+    ctx.lineWidth=5;
+    ctx.beginPath();
+    ctx.moveTo(170,240);ctx.lineTo(170,620);
+    ctx.moveTo(60,430);ctx.lineTo(280,430);
+    ctx.stroke();
+
+    ctx.fillStyle="#171b20";
+    ctx.fillRect(380,780,300,32);
+    ctx.fillRect(405,812,22,280);
+    ctx.fillRect(645,812,22,280);
+
+    ctx.fillStyle="#05070a";
+    ctx.fillRect(420,535,210,220);
+    ctx.strokeStyle="#424b55";
+    ctx.lineWidth=12;
+    ctx.strokeRect(420,535,210,220);
+
+    // TV is steady except for a brief, deliberate signal interruption in shot 4.
+    const glitch=shot===4 && t>.28 && t<.43;
+    ctx.fillStyle=glitch?"#a8b7b0":"#18252b";
+    ctx.fillRect(435,550,180,190);
+    ctx.fillStyle="rgba(210,230,220,.10)";
+    for(let k=0;k<8;k++)ctx.fillRect(435,558+k*23,180,2);
+    ctx.fillStyle="#d8c49b";
+    ctx.font="bold 17px monospace";
+    ctx.textAlign="center";
+    ctx.fillText(shot===5?"SIGNÁL ŽIJE":"NOUZOVÉ VYSÍLÁNÍ",525,645);
+
+    const px=shot===1?260:310;
+    ctx.fillStyle="#050609";
+    ctx.beginPath();
+    ctx.ellipse(px,650,48,68,0,0,Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(px-48,710);
+    ctx.quadraticCurveTo(px-115,770,px-105,1030);
+    ctx.lineTo(px+110,1030);
+    ctx.quadraticCurveTo(px+110,770,px+48,710);
+    ctx.closePath();
+    ctx.fill();
+
+    // A second figure fades in once, then remains completely still.
+    if(shot===5){
+      const reveal=smooth((t-.18)/.5);
+      ctx.globalAlpha=reveal;
+      ctx.fillStyle="#020305";
+      ctx.beginPath();
+      ctx.ellipse(520,590,44,65,0,0,Math.PI*2);
+      ctx.fill();
+      ctx.fillRect(480,650,80,330);
+      ctx.globalAlpha=1;
+    }
+  }else{
+    // Corridor and door. The door opens once and holds its final position.
+    ctx.fillStyle="#111820";
+    ctx.beginPath();
+    ctx.moveTo(0,0);ctx.lineTo(720,0);ctx.lineTo(560,1280);ctx.lineTo(160,1280);
+    ctx.closePath();ctx.fill();
+    ctx.strokeStyle="#59616a";
+    ctx.lineWidth=8;
+    ctx.beginPath();
+    ctx.moveTo(0,0);ctx.lineTo(160,1280);
+    ctx.moveTo(720,0);ctx.lineTo(560,1280);
+    ctx.stroke();
+
+    ctx.fillStyle="#281d19";
+    ctx.fillRect(245,310,230,650);
+    ctx.strokeStyle="#9b7758";
+    ctx.lineWidth=9;
+    ctx.strokeRect(245,310,230,650);
+
+    const opening=shot===2?105*smooth((t-.12)/.65):105;
+    ctx.fillStyle="#020407";
+    ctx.beginPath();
+    ctx.moveTo(260,325);
+    ctx.lineTo(455-opening,340);
+    ctx.lineTo(455-opening,945);
+    ctx.lineTo(260,945);
+    ctx.closePath();
+    ctx.fill();
+
+    if(shot===3){
+      // A single stationary silhouette is revealed; no idle swaying.
+      const reveal=smooth((t-.22)/.35);
+      ctx.globalAlpha=reveal;
+      ctx.fillStyle="#020305";
+      ctx.beginPath();
+      ctx.ellipse(360,650,39,58,0,0,Math.PI*2);
+      ctx.fill();
+      ctx.fillRect(325,705,70,260);
+      ctx.globalAlpha=1;
+    }
+  }
+
+  // Brief VHS disturbance only during the designated glitch beat.
+  if(shot===4 && t>.28 && t<.43){
+    ctx.fillStyle="rgba(210,225,230,.16)";
+    ctx.fillRect(0,640,720,5);
+    ctx.fillStyle="rgba(235,235,225,.18)";
+    for(let n=0;n<22;n++){
+      const x=(n*97+Math.floor(t*1000))%720;
+      const y=(n*173+Math.floor(t*1700))%1280;
+      ctx.fillRect(x,y,2,2);
+    }
+  }
+
+  const vignette=ctx.createRadialGradient(360,610,250,360,610,760);
+  vignette.addColorStop(0,"rgba(0,0,0,0)");
+  vignette.addColorStop(1,"rgba(0,0,0,.68)");
+  ctx.fillStyle=vignette;
+  ctx.fillRect(0,0,720,1280);
+
   const caption=String(scene.text||"").replace(/\s+/g," ").trim();
-  ctx.fillStyle="rgba(4,7,11,.82)";ctx.fillRect(34,1040,652,185);ctx.fillStyle=warm;ctx.fillRect(34,1040,5,185);
-  ctx.textAlign="left";ctx.fillStyle="#d4a36b";ctx.font="bold 18px monospace";ctx.fillText("WASHY OAZZ  /  ZÁZNAM "+String(index+1).padStart(2,"0"),58,1075);
-  ctx.fillStyle="#f1eee8";ctx.font="bold 27px sans-serif";wrapCanvasText(ctx,caption,58,1120,600,36,2);
+  ctx.fillStyle="rgba(4,7,11,.88)";
+  ctx.fillRect(34,1040,652,185);
+  ctx.fillStyle=warm;
+  ctx.fillRect(34,1040,5,185);
+  ctx.textAlign="left";
+  ctx.fillStyle="#d4a36b";
+  ctx.font="bold 18px monospace";
+  ctx.fillText("WASHY OAZZ  /  ZÁZNAM "+String(index+1).padStart(2,"0"),58,1075);
+  ctx.fillStyle="#f1eee8";
+  ctx.font="bold 27px sans-serif";
+  wrapCanvasText(ctx,caption,58,1120,600,36,2);
   ctx.restore();
 }
 async function renderFullVideo(){
