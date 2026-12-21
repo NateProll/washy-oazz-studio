@@ -1,0 +1,12 @@
+
+.video-preview{width:min(100%,360px);margin:18px auto;background:#05070b;border:1px solid #303949;border-radius:12px;overflow:hidden;box-shadow:0 12px 35px #0007}
+.video-preview canvas{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain;background:#05070b}
+.video-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.render-track{height:7px;background:#252c39;border-radius:99px;overflow:hidden;margin-top:17px}
+.render-track div{height:100%;width:0;background:linear-gradient(90deg,#a52d3a,#ed6670);transition:width .15s}
+.video-download{display:block;margin-top:14px;padding:13px;border:1px solid #73d6a0;border-radius:9px;color:#a6f0c4;text-align:center;text-decoration:none;font-weight:800}
+.video-download[hidden]{display:none}
+.tool{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tool>a{color:#f18a91;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap}
+.tool small{max-width:42ch}
+button:disabled{opacity:.45;cursor:not-allowed}
