@@ -71,3 +71,91 @@ $("packBtn").addEventListener("click",()=>{persist();const content=`WASHY OAZZ S
 $("importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const incoming=JSON.parse(await f.text());if(!incoming.title&&!incoming.story)throw Error("bad");state={...structuredClone(defaults),...incoming};persist();hydrate();alert("Záloha obnovena.")}catch{alert("Soubor není platná záloha Washy Oazz.")}e.target.value=""});
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 hydrate();
+
+// --- Android-friendly video renderer (Canvas + MediaRecorder; no API or credits) ---
+let renderStop = false;
+let renderBusy = false;
+const videoCanvas = document.getElementById("videoCanvas");
+const renderCtx = videoCanvas?.getContext("2d");
+const renderButton = document.getElementById("renderVideoBtn");
+const cancelButton = document.getElementById("cancelVideoBtn");
+const renderStatus = document.getElementById("renderStatus");
+const renderProgress = document.getElementById("renderProgress");
+const downloadVideo = document.getElementById("downloadVideo");
+function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight,maxLines=4){
+  const words=String(text||"").split(/\s+/);let line="",lines=[];
+  for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}
+  if(line)lines.push(line);lines=lines.slice(0,maxLines);
+  lines.forEach((v,i)=>ctx.fillText(v,x,y+i*lineHeight));
+}
+function drawHorrorFrame(ctx,w,h,scene,index,total,elapsed,seconds){
+  const t=elapsed/seconds;const pulse=.5+.5*Math.sin(elapsed*2.2+index);
+  const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,"#151923");g.addColorStop(.52,"#080a10");g.addColorStop(1,"#240d13");
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  ctx.save();ctx.globalAlpha=.13;ctx.strokeStyle="#b9c3d6";ctx.lineWidth=1;
+  for(let i=0;i<18;i++){const y=((i/18*h)+(elapsed*19)%h)%h;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+  ctx.restore();
+  ctx.save();ctx.globalAlpha=.08+pulse*.05;ctx.fillStyle="#e24d58";ctx.beginPath();ctx.arc(w*.5,h*.43,w*(.12+t*.12),0,Math.PI*2);ctx.fill();ctx.restore();
+  ctx.fillStyle="#e24d58";ctx.font="bold "+Math.round(w*.035)+"px monospace";ctx.fillText("WASHY OAZZ // REC ●",w*.07,h*.075);
+  ctx.fillStyle="#8792a5";ctx.font=Math.round(w*.025)+"px monospace";ctx.fillText("SIGNAL 001  |  FRAME "+String(index+1).padStart(2,"0")+"/"+String(total).padStart(2,"0"),w*.07,h*.11);
+  const title=scene.visual||"ZÁZNAM";ctx.fillStyle="#e24d58";ctx.font="bold "+Math.round(w*.055)+"px sans-serif";wrapCanvasText(ctx,title.toUpperCase(),w*.08,h*.27,w*.84,Math.round(w*.07),2);
+  ctx.fillStyle="#f1f1f3";ctx.font="600 "+Math.round(w*.045)+"px sans-serif";ctx.shadowColor="#000";ctx.shadowBlur=12;
+  wrapCanvasText(ctx,scene.text,w*.08,h*.48,w*.84,Math.round(w*.064),5);ctx.shadowBlur=0;
+  ctx.fillStyle="#9aa3b1";ctx.font=Math.round(w*.025)+"px monospace";ctx.fillText("PŘENOS SE NEPŘERUŠUJE",w*.08,h*.91);
+  ctx.fillStyle="rgba(226,77,88,"+(.15+pulse*.18)+")";ctx.fillRect(0,0,w,Math.max(2,h*.004));
+  if(Math.random()<.035){ctx.fillStyle="rgba(255,255,255,.12)";ctx.fillRect(0,Math.random()*h,w,Math.max(2,h*.008))}
+}
+async function renderFullVideo(){
+  if(renderBusy)return;
+  syncInputs();
+  if(!state.story.trim()){alert("Nejdřív vytvoř scénář.");return}
+  if(!state.scenes.length)buildScenes();
+  if(!state.scenes.length){alert("Nejdřív vytvoř plán scén.");return}
+  if(!videoCanvas?.captureStream||!window.MediaRecorder){alert("Tento prohlížeč nepodporuje export videa. Otevři studio v aktuálním Google Chrome na Androidu.");return}
+  renderBusy=true;renderStop=false;renderButton.disabled=true;cancelButton.disabled=false;downloadVideo.hidden=true;renderProgress.style.width="0%";
+  const ratio=document.getElementById("videoRatio").value;
+  const seconds=Number(document.getElementById("sceneSeconds").value)||4;
+  const w=ratio==="wide"?1280:720,h=ratio==="wide"?720:1280;
+  videoCanvas.width=w;videoCanvas.height=h;
+  const scenes=state.scenes.slice(0,18);
+  const totalMs=scenes.length*seconds*1000;
+  const stream=videoCanvas.captureStream(24);
+  let audioContext=null,osc=null,gain=null,audioDestination=null;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(AC){audioContext=new AC();await audioContext.resume();audioDestination=audioContext.createMediaStreamDestination();osc=audioContext.createOscillator();gain=audioContext.createGain();const filter=audioContext.createBiquadFilter();filter.type="lowpass";filter.frequency.value=170;osc.type="sawtooth";osc.frequency.value=48;gain.gain.value=.018;osc.connect(filter);filter.connect(gain);gain.connect(audioDestination);osc.start();audioDestination.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}
+  }catch(e){console.warn("Ambient audio unavailable",e)}
+  const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
+  let recorder;
+  try{recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:2200000}:undefined)}catch(e){renderBusy=false;renderButton.disabled=false;cancelButton.disabled=true;renderStatus.textContent="Export se v tomto prohlížeči nepodařilo spustit.";stream.getTracks().forEach(t=>t.stop());if(audioContext)audioContext.close();return}
+  const chunks=[];
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  recorder.onerror=()=>{renderStatus.textContent="Chyba při nahrávání videa."};
+  recorder.onstop=()=>{
+    const blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});
+    if(blob.size){const url=URL.createObjectURL(blob);downloadVideo.href=url;downloadVideo.download=safeName(state.title)+"-video.webm";downloadVideo.hidden=false;renderStatus.textContent="Hotovo! Video je připravené ke stažení ("+(blob.size/1024/1024).toFixed(1)+" MB)."}
+    else renderStatus.textContent="Export skončil bez video souboru. Zkus kratší video.";
+    stream.getTracks().forEach(t=>t.stop());if(audioContext)audioContext.close().catch(()=>{});
+    renderBusy=false;renderButton.disabled=false;cancelButton.disabled=true;
+  };
+  recorder.start(500);
+  renderStatus.textContent="Vyrábím video… nech studio otevřené a nezamykej telefon.";
+  const start=performance.now();
+  function frame(now){
+    const elapsed=now-start;const index=Math.min(scenes.length-1,Math.floor(elapsed/(seconds*1000)));
+    const local=(elapsed%(seconds*1000))/1000;
+    drawHorrorFrame(renderCtx,w,h,scenes[index],index,scenes.length,local,seconds);
+    renderProgress.style.width=Math.min(100,elapsed/totalMs*100)+"%";
+    if(renderStop||elapsed>=totalMs){renderProgress.style.width=renderStop?renderProgress.style.width:"100%";if(recorder.state!=="inactive")recorder.stop();return}
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+renderButton?.addEventListener("click",renderFullVideo);
+cancelButton?.addEventListener("click",()=>{renderStop=true;renderStatus.textContent="Zastavuji export…"});
+document.getElementById("copyAiPromptBtn")?.addEventListener("click",()=>{
+  syncInputs();
+  const prompt="Jsi scenárista českého analogového hororu pro YouTube. Vytvoř napínavý, originální a ne-grafický scénář v češtině.\nNÁZEV: "+state.title+"\nNÁPAD: "+state.premise+"\nFORMÁT: "+state.format+"\nATMOSFÉRA: "+state.mood+"\n\nVrať voiceover rozdělený do krátkých scén, ke každé přidej konkrétní obrazový prompt a krátký titulek. Neopisuj cizí příběhy.\n\nSoučasný scénář:\n"+state.story;
+  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(prompt).then(()=>alert("Zadání zkopírováno. Vlož ho do vybraného AI pomocníka.")).catch(()=>download("washy-oazz-ai-zadani.txt",prompt));
+  else download("washy-oazz-ai-zadani.txt",prompt);
+});
