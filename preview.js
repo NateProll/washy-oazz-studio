@@ -3,6 +3,7 @@
   function preview() {
     const canvas = document.getElementById("videoCanvas");
     if (!canvas || typeof window.drawHorrorFrame !== "function") return;
+    if (document.getElementById("renderVideoBtn")?.disabled) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const title = document.getElementById("episodeTitle")?.value || "WASHY OAZZ";
