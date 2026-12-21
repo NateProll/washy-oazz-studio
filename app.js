@@ -119,18 +119,29 @@ async function renderFullVideo(){
   videoCanvas.width=w;videoCanvas.height=h;
   const scenes=state.scenes.slice(0,18);
   const totalMs=scenes.length*seconds*1000;
-  const stream=videoCanvas.captureStream(24);
-  let audioContext=null,osc=null,gain=null,audioDestination=null;
+  const stream=videoCanvas.captureStream(12);
+  let audioContext=null;
   try{
     const AC=window.AudioContext||window.webkitAudioContext;
-    if(AC){audioContext=new AC();await audioContext.resume();audioDestination=audioContext.createMediaStreamDestination();osc=audioContext.createOscillator();gain=audioContext.createGain();const filter=audioContext.createBiquadFilter();filter.type="lowpass";filter.frequency.value=170;osc.type="sawtooth";osc.frequency.value=48;gain.gain.value=.018;osc.connect(filter);filter.connect(gain);gain.connect(audioDestination);osc.start();audioDestination.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}
+    if(AC){
+      audioContext=new AC();
+      const destination=audioContext.createMediaStreamDestination();
+      const osc=audioContext.createOscillator(),gain=audioContext.createGain(),filter=audioContext.createBiquadFilter();
+      filter.type="lowpass";filter.frequency.value=170;osc.type="sawtooth";osc.frequency.value=48;gain.gain.value=.018;
+      osc.connect(filter);filter.connect(gain);gain.connect(destination);osc.start();
+      destination.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+      const resume=audioContext.resume();if(resume?.catch)resume.catch(()=>{});
+    }
   }catch(e){console.warn("Ambient audio unavailable",e)}
-  const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
+  const mime=["video/webm;codecs=vp8,opus","video/webm;codecs=vp9,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
   let recorder;
-  try{recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:2200000}:undefined)}catch(e){renderBusy=false;renderButton.disabled=false;cancelButton.disabled=true;renderStatus.textContent="Export se v tomto prohlížeči nepodařilo spustit.";stream.getTracks().forEach(t=>t.stop());if(audioContext)audioContext.close();return}
+  try{recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:1400000}:undefined)}
+  catch(e){renderBusy=false;renderButton.disabled=false;cancelButton.disabled=true;renderStatus.textContent="Export se v tomto prohlížeči nepodařilo spustit. Zkus Chrome.";stream.getTracks().forEach(t=>t.stop());if(audioContext)audioContext.close().catch(()=>{});return}
   const chunks=[];
+  let timer=null,started=0;
+  const finish=()=>{if(timer!==null){clearInterval(timer);timer=null}if(recorder.state!=="inactive")recorder.stop()};
   recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  recorder.onerror=()=>{renderStatus.textContent="Chyba při nahrávání videa."};
+  recorder.onerror=()=>{renderStatus.textContent="Chyba při nahrávání videa.";finish()};
   recorder.onstop=()=>{
     const blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});
     if(blob.size){const url=URL.createObjectURL(blob);downloadVideo.href=url;downloadVideo.download=safeName(state.title)+"-video.webm";downloadVideo.hidden=false;renderStatus.textContent="Hotovo! Video je připravené ke stažení ("+(blob.size/1024/1024).toFixed(1)+" MB)."}
@@ -138,18 +149,20 @@ async function renderFullVideo(){
     stream.getTracks().forEach(t=>t.stop());if(audioContext)audioContext.close().catch(()=>{});
     renderBusy=false;renderButton.disabled=false;cancelButton.disabled=true;
   };
-  recorder.start(500);
-  renderStatus.textContent="Vyrábím video… nech studio otevřené a nezamykej telefon.";
-  const start=performance.now();
-  function frame(now){
-    const elapsed=now-start;const index=Math.min(scenes.length-1,Math.floor(elapsed/(seconds*1000)));
+  renderStatus.textContent="Spouštím export… nech studio otevřené a nezamykej telefon.";
+  drawHorrorFrame(renderCtx,w,h,scenes[0],0,scenes.length,0,seconds);
+  try{recorder.start(500)}catch(e){renderBusy=false;renderButton.disabled=false;cancelButton.disabled=true;renderStatus.textContent="Prohlížeč odmítl spustit nahrávání.";stream.getTracks().forEach(t=>t.stop());if(audioContext)audioContext.close().catch(()=>{});return}
+  started=Date.now();
+  timer=setInterval(()=>{
+    const elapsed=Date.now()-started;
+    const index=Math.min(scenes.length-1,Math.floor(elapsed/(seconds*1000)));
     const local=(elapsed%(seconds*1000))/1000;
-    drawHorrorFrame(renderCtx,w,h,scenes[index],index,scenes.length,local,seconds);
+    try{drawHorrorFrame(renderCtx,w,h,scenes[index],index,scenes.length,local,seconds)}
+    catch(e){renderStatus.textContent="Chyba při vykreslování scény.";finish();return}
     renderProgress.style.width=Math.min(100,elapsed/totalMs*100)+"%";
-    if(renderStop||elapsed>=totalMs){renderProgress.style.width=renderStop?renderProgress.style.width:"100%";if(recorder.state!=="inactive")recorder.stop();return}
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
+    renderStatus.textContent="Vyrábím video… "+Math.min(100,Math.floor(elapsed/totalMs*100))+" %";
+    if(renderStop||elapsed>=totalMs){if(!renderStop)renderProgress.style.width="100%";finish()}
+  },100);
 }
 renderButton?.addEventListener("click",renderFullVideo);
 cancelButton?.addEventListener("click",()=>{renderStop=true;renderStatus.textContent="Zastavuji export…"});
