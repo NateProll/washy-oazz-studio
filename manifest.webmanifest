@@ -1,9 +1,19 @@
 {
   "name": "Washy Oazz Studio",
   "short_name": "Washy Oazz",
+  "description": "Mobilní studio pro český analog horror.",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#090b10",
   "theme_color": "#090b10",
-  "icons": []
+  "icons": [
+    {
+      "src": "icons/washy-oazz.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
