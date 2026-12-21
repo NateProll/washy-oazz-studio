@@ -8,6 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="washy-oazz.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="studio-video.css">
   <title>Washy Oazz Studio</title>
 </head>
 <body>
@@ -61,14 +62,40 @@
       <div id="tasks" class="tasks"></div>
     </section>
 
+
+    <section class="panel video-panel">
+      <div class="sectionhead"><div><p class="eyebrow">03 / AUTOMATICKÁ POSTPRODUKCE</p><h2>Vytvořit celé video</h2></div><span class="tag">ANDROID</span></div>
+      <p class="muted">Z tvého scénáře a plánu scén vytvoříme pohyblivé analog-horror video s titulky, VHS efektem a originálním ambientním zvukem. Export běží přímo v telefonu – bez serveru a bez kreditů.</p>
+      <div class="fieldgrid">
+        <div><label for="videoRatio">Formát videa</label><select id="videoRatio"><option value="vertical">9:16 – Shorts</option><option value="wide">16:9 – YouTube</option></select></div>
+        <div><label for="sceneSeconds">Délka jednoho záběru</label><select id="sceneSeconds"><option value="3">3 sekundy</option><option value="4" selected>4 sekundy</option><option value="5">5 sekund</option></select></div>
+      </div>
+      <div class="video-preview"><canvas id="videoCanvas" width="360" height="640"></canvas></div>
+      <div class="video-actions"><button class="primary" id="renderVideoBtn">▶ VYTVOŘIT VIDEO</button><button class="secondary" id="cancelVideoBtn" disabled>Zastavit export</button></div>
+      <div class="render-track"><div id="renderProgress"></div></div>
+      <p class="hint" id="renderStatus" aria-live="polite">Připraveno. Nejprve vytvoř plán scén. Export bude ve formátu WebM, který lze na Androidu přehrát a nahrát na YouTube.</p>
+      <a id="downloadVideo" class="video-download" hidden download="washy-oazz-video.webm">Stáhnout hotové video</a>
+      <p class="hint">Poznámka: Video používá generované animované vizuály, textové titulky a ambientní zvuk. Hlasové namluvení z Androidu prohlížeč neumí přímo přimíchat do exportu; můžeš ho přidat v editoru nebo použít svůj nahraný hlas.</p>
+    </section>
+
     <section class="panel">
-      <div class="sectionhead"><div><p class="eyebrow">04 / NÁSTROJE</p><h2>Studio a publikování</h2></div></div>
+      <div class="sectionhead"><div><p class="eyebrow">04 / AI POMOCNÍCI</p><h2>Bezplatné nástroje</h2></div><span class="tag">BEZ API KLÍČŮ</span></div>
+      <p class="muted">Tyto služby otevřeš samostatně v prohlížeči nebo aplikaci. Washy Oazz jim neposílá data automaticky – použij tlačítko pro zkopírování zadání.</p>
+      <div class="tool"><span><b>ChatGPT</b><small>Scénáře, úpravy textu a nápady – bezplatný tarif s limity některých funkcí.</small></span><a href="https://chatgpt.com/" target="_blank" rel="noopener">Otevřít ↗</a></div>
+      <div class="tool"><span><b>Google Gemini</b><small>Alternativní AI pomocník; dostupnost funkcí a limity se mohou měnit.</small></span><a href="https://gemini.google.com/" target="_blank" rel="noopener">Otevřít ↗</a></div>
+      <div class="tool"><span><b>YouTube Studio</b><small>Nahrání, kontrola a publikování hotového videa.</small></span><a href="https://studio.youtube.com/" target="_blank" rel="noopener">Otevřít ↗</a></div>
+      <button class="secondary" id="copyAiPromptBtn">Zkopírovat zadání pro AI</button>
+      <p class="hint">Claude zde nepřipojuji: jeho spotřebitelská služba je podle Anthropic určena pouze lidem od 18 let. Navíc přímé API napojení by vyžadovalo bezpečný server a API přístup; klíč nesmí být ve veřejném GitHubu.</p>
+    </section>
+
+    <section class="panel">
+      <div class="sectionhead"><div><p class="eyebrow">05 / NÁSTROJE</p><h2>Studio a publikování</h2></div></div>
       <a class="tool" href="https://studio.youtube.com/" target="_blank" rel="noopener"><span><b>YouTube Studio</b><small>Nahrání, kontrola a publikování hotového videa</small></span><strong>↗</strong></a>
       <a class="tool" href="https://github.com/NateProll/washy-oazz-studio" target="_blank" rel="noopener"><span><b>Zdrojový kód na GitHubu</b><small>Verze aplikace a záloha projektu</small></span><strong>↗</strong></a>
     </section>
 
     <section class="panel">
-      <div class="sectionhead"><div><p class="eyebrow">05 / PAMĚŤ PROJEKTU</p><h2>Záloha a předání</h2></div></div>
+      <div class="sectionhead"><div><p class="eyebrow">06 / PAMĚŤ PROJEKTU</p><h2>Záloha a předání</h2></div></div>
       <p class="muted">Projekt se ukládá v tomto prohlížeči. Exportuj zálohu, pokud chceš práci přenést do jiného telefonu nebo prohlížeče.</p>
       <div class="actions">
         <button class="secondary" id="exportBtn">Stáhnout zálohu JSON</button>
