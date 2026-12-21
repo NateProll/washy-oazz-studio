@@ -10,7 +10,7 @@
   "theme_color": "#090b10",
   "icons": [
     {
-      "src": "icons/washy-oazz.svg",
+      "src": "./washy-oazz.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
