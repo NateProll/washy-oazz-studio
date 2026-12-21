@@ -153,7 +153,7 @@ async function renderFullVideo(){
   videoCanvas.width=w;videoCanvas.height=h;
   const scenes=state.scenes.slice(0,18);
   const totalMs=scenes.length*seconds*1000;
-  const stream=videoCanvas.captureStream(12);
+  const stream=videoCanvas.captureStream(24);
   let audioContext=null;
   try{
     const AC=window.AudioContext||window.webkitAudioContext;
@@ -196,7 +196,7 @@ async function renderFullVideo(){
     renderProgress.style.width=Math.min(100,elapsed/totalMs*100)+"%";
     renderStatus.textContent="Vyrábím video… "+Math.min(100,Math.floor(elapsed/totalMs*100))+" %";
     if(renderStop||elapsed>=totalMs){if(!renderStop)renderProgress.style.width="100%";finish()}
-  },100);
+  },1000/24);
 }
 renderButton?.addEventListener("click",renderFullVideo);
 cancelButton?.addEventListener("click",()=>{renderStop=true;renderStatus.textContent="Zastavuji export…"});
