@@ -1,4 +1,4 @@
-const CACHE="washy-oazz-v9";
+const CACHE="washy-oazz-v10";
 const FILES=["./","./index.html","./style.css","./studio-video.css","./app.js","./preview.js","./manifest.webmanifest","./washy-oazz.svg"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
