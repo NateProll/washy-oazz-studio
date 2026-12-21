@@ -27,7 +27,7 @@ A přímo za ním stála ještě jedna postava.`,
 };
 let state = load();
 const $ = id => document.getElementById(id);
-function load(){try{return {...structuredClone(defaults),...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{return structuredClone(defaults)}}
+function load(){try{const saved=localStorage.getItem(KEY)||localStorage.getItem("washy-oazz-project-v1");return saved?{...structuredClone(defaults),...JSON.parse(saved)}:structuredClone(defaults)}catch{return structuredClone(defaults)}}
 function syncInputs(){state.title=$("episodeTitle").value;state.premise=$("premise").value;state.format=$("format").value;state.mood=$("mood").value;state.story=$("story").value}
 function persist(){syncInputs();state.updated=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(state));$("savedAt").textContent="Uloženo "+new Date(state.updated).toLocaleTimeString("cs-CZ",{hour:"2-digit",minute:"2-digit"});$("saveState").textContent="● Uloženo lokálně";renderTasks()}
 function markDirty(){$("saveState").textContent="● Neuložené změny";clearTimeout(markDirty.timer);markDirty.timer=setTimeout(persist,700)}
