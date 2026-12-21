@@ -6,57 +6,78 @@
   <meta name="theme-color" content="#090b10">
   <meta name="description" content="Washy Oazz – mobilní studio pro český analog horror.">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="washy-oazz.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <title>Washy Oazz Studio</title>
 </head>
 <body>
   <header class="top">
-    <div class="brand"><span class="signal">◉</span><div><b>WASHY OAZZ</b><small>ANALOG HORROR STUDIO</small></div></div>
+    <a class="brand" href="#" aria-label="Washy Oazz Studio"><span class="signal">◉</span><span><b>WASHY OAZZ</b><small>ANALOG HORROR STUDIO</small></span></a>
     <span class="offline" id="saveState">● Lokální režim</span>
   </header>
   <main>
     <section class="hero">
-      <p class="eyebrow">TRANSMISSION CONTROL // 001</p>
+      <p class="eyebrow">TRANSMISSION CONTROL // STUDIO 001</p>
       <h1>Vysílání<br><em>pokračuje.</em></h1>
-      <p class="muted">Mobilní řídicí panel. Rozpracovaná práce se ukládá do tohoto zařízení.</p>
+      <p class="muted">Od nápadu přes český scénář až po plán scén, namluvení a export podkladů. Rozpracovaná práce se ukládá v tomto zařízení.</p>
       <div class="statusline"><span class="dot"></span><span id="statusText">Projekt připraven</span><span class="push"></span><span id="savedAt">Zatím neuloženo</span></div>
     </section>
 
     <section class="panel">
-      <div class="sectionhead"><div><p class="eyebrow">01 / AKTUÁLNÍ EPIZODA</p><h2>Projekt</h2></div><span class="tag">SHORTS + LONG</span></div>
+      <div class="sectionhead"><div><p class="eyebrow">01 / NÁPAD A SCÉNÁŘ</p><h2>Nová epizoda</h2></div><span class="tag">ČESKY</span></div>
       <label for="episodeTitle">Název epizody</label>
-      <input id="episodeTitle" value="THE LAST BROADCAST – Transmission 001: Adresa" maxlength="120">
-      <label for="story">Český scénář / poznámky</label>
-      <textarea id="story" rows="9" placeholder="Vlož český scénář…"></textarea>
-      <div class="actions">
-        <button class="primary" id="saveBtn">Uložit projekt</button>
-        <button class="secondary" id="copyBtn">Kopírovat předání AI</button>
+      <input id="episodeTitle" maxlength="120">
+      <label for="premise">Základní nápad (o čem má příběh být?)</label>
+      <textarea id="premise" rows="3" placeholder="Např. stará televizní stanice začne vysílat záznamy událostí, které se teprve stanou…"></textarea>
+      <div class="fieldgrid">
+        <div><label for="format">Formát</label><select id="format"><option value="short">YouTube Shorts (do 60 s)</option><option value="long">Delší video (3–5 min)</option></select></div>
+        <div><label for="mood">Atmosféra</label><select id="mood"><option>Analogový / VHS</option><option>Nouzové vysílání</option><option>Dokumentární záhada</option><option>Psychologický horor</option></select></div>
       </div>
-      <p class="hint">Tip: tlačítko „Kopírovat předání AI“ připraví kontext pro nové okno ChatGPT nebo Claude.</p>
+      <div class="actions">
+        <button class="primary" id="generateBtn">Vytvořit návrh scénáře</button>
+        <button class="secondary" id="clearBtn">Nový prázdný projekt</button>
+      </div>
+      <p class="hint">Návrh vzniká lokálně podle šablony – bez API, bez kreditů a bez odesílání textu na internet. Ber ho jako první verzi, kterou můžeš upravit.</p>
+      <label for="story">Scénář / voiceover</label>
+      <textarea id="story" rows="12" placeholder="Sem napiš nebo vygeneruj český scénář…"></textarea>
+      <div class="actions">
+        <button class="secondary" id="saveBtn">Uložit projekt</button>
+        <button class="secondary" id="copyBtn">Kopírovat scénář</button>
+        <button class="secondary" id="voiceBtn">▶ Přehrát namluvení</button>
+        <button class="secondary" id="stopVoiceBtn">■ Zastavit hlas</button>
+      </div>
+      <p class="hint" id="voiceStatus">Namluvení používá hlas dostupný v Androidu / prohlížeči. Samotný zvukový soubor tato verze neexportuje.</p>
     </section>
 
     <section class="panel">
-      <div class="sectionhead"><div><p class="eyebrow">02 / PRODUKČNÍ LINKA</p><h2>Kontrolní seznam</h2></div><span class="tag" id="progress">0 / 6</span></div>
+      <div class="sectionhead"><div><p class="eyebrow">02 / OBRAZOVÝ PLÁN</p><h2>Scény a záběry</h2></div><span class="tag" id="sceneCount">0 ZÁBĚRŮ</span></div>
+      <p class="muted">Rozděl scénář na krátké záběry. Ke každému můžeš dopsat, co má být vidět, a exportovat celý plán pro střih.</p>
+      <div id="sceneList" class="scene-list"><p class="empty">Nejdřív vlož scénář a stiskni „Vytvořit plán scén“.</p></div>
+      <div class="actions"><button class="primary" id="buildScenesBtn">Vytvořit plán scén</button><button class="secondary" id="exportScenesBtn">Exportovat plán scén</button></div>
+    </section>
+
+    <section class="panel">
+      <div class="sectionhead"><div><p class="eyebrow">03 / PRODUKČNÍ LINKA</p><h2>Kontrolní seznam</h2></div><span class="tag" id="progress">0 / 7</span></div>
       <div id="tasks" class="tasks"></div>
     </section>
 
     <section class="panel">
-      <div class="sectionhead"><div><p class="eyebrow">03 / NÁSTROJE</p><h2>Studio</h2></div></div>
-      <a class="tool" href="https://reframe-os.netlify.app/" target="_blank" rel="noopener"><span><b>Reframe</b><small>Ořez, formát 9:16 a export videa v prohlížeči</small></span><strong>↗</strong></a>
-      <a class="tool" href="https://studio.youtube.com/" target="_blank" rel="noopener"><span><b>YouTube Studio</b><small>Ruční kontrola a nahrání hotového videa</small></span><strong>↗</strong></a>
-      <a class="tool" href="https://github.com/" target="_blank" rel="noopener"><span><b>GitHub</b><small>Záloha zdrojových souborů a historie projektu</small></span><strong>↗</strong></a>
+      <div class="sectionhead"><div><p class="eyebrow">04 / NÁSTROJE</p><h2>Studio a publikování</h2></div></div>
+      <a class="tool" href="https://studio.youtube.com/" target="_blank" rel="noopener"><span><b>YouTube Studio</b><small>Nahrání, kontrola a publikování hotového videa</small></span><strong>↗</strong></a>
+      <a class="tool" href="https://github.com/NateProll/washy-oazz-studio" target="_blank" rel="noopener"><span><b>Zdrojový kód na GitHubu</b><small>Verze aplikace a záloha projektu</small></span><strong>↗</strong></a>
     </section>
 
     <section class="panel">
-      <div class="sectionhead"><div><p class="eyebrow">04 / PAMĚŤ PROJEKTU</p><h2>Záloha a obnova</h2></div></div>
-      <p class="muted">Paměť je zatím uložená v úložišti tohoto prohlížeče. Exportuj ji pravidelně, aby se neztratila při smazání dat aplikace.</p>
+      <div class="sectionhead"><div><p class="eyebrow">05 / PAMĚŤ PROJEKTU</p><h2>Záloha a předání</h2></div></div>
+      <p class="muted">Projekt se ukládá v tomto prohlížeči. Exportuj zálohu, pokud chceš práci přenést do jiného telefonu nebo prohlížeče.</p>
       <div class="actions">
         <button class="secondary" id="exportBtn">Stáhnout zálohu JSON</button>
         <label class="filebtn">Obnovit zálohu<input id="importFile" type="file" accept="application/json"></label>
+        <button class="secondary" id="packBtn">Exportovat produkční podklady TXT</button>
       </div>
-      <div class="warning">Tato první verze negeneruje AI video ani sama nepublikuje. Je to funkční mobilní základ pro organizaci práce; automatické AI služby a YouTube autorizaci doplníme až bezpečně.</div>
+      <div class="warning"><b>Co je a není automatické:</b> aplikace umí lokálně připravit scénář, plán záběrů, přehrát text hlasem zařízení a exportovat podklady. Skutečné AI generování originálního videa, kvalitní cloudový voiceover a automatické publikování vyžadují externí služby, přístupové klíče a případně placené kredity. Klíče nikdy nevkládej do veřejného GitHubu.</div>
     </section>
-    <footer>WASHY OAZZ // BUILD 0.1.0 // KEEP THE SIGNAL ALIVE</footer>
+    <footer>WASHY OAZZ // BUILD 0.2.0 // KEEP THE SIGNAL ALIVE</footer>
   </main>
   <script src="app.js"></script>
 </body>
